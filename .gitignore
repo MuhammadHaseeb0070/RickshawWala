@@ -1,0 +1,8 @@
+/node_modules
+node_modules
+backend/node_modules
+frontend/RickshawWala/node_modules
+.env
+frontend/RickshawWalaApp/ios/build/
+frontend/RickshawWalaApp/android/build/
+frontend/RickshawWalaApp/android/app/build/
