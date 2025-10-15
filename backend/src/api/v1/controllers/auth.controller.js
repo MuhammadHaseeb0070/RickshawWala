@@ -8,6 +8,7 @@ import { DB_updateOtp } from "../../../model/user.model.js";
 import { DB_createUser } from "../../../model/user.model.js"
 import { DB_verifyUser } from "../../../model/user.model.js";
 import { sendOtpEmail, sendResetPasswordEmail } from "../../../utils/mailer.js";
+import { DB_createCustomer } from "../../../model/customer.model.js";
 
 export const signUp= async(req, res, next)=>{
     try {
@@ -26,20 +27,18 @@ export const signUp= async(req, res, next)=>{
             console.log("❌ User already exists");
             throw new ApiError(400,"User already exists");
         }
-        console.log("✅ User doesn't exist, proceeding...");
-
-        console.log("🔐 Hashing password...");
         const hashedPassword = await bcrypt.hash(password,10);
-        console.log("✅ Password hashed successfully");
 
-        console.log("🎲 Generating OTP...");
         const otp = Math.floor(100000 + Math.random() * 900000).toString();
         const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000); 
-        console.log("✅ OTP generated:", otp);
-
-        console.log("💾 Creating user in database...");
+        
         const user  = await DB_createUser(name,email,hashedPassword,role,otp,otpExpiresAt,false);
         console.log("✅ User created in database:", user);
+
+      
+        if(role === "customer"){
+           const customer = await DB_createCustomer(user.id);
+        }
 
         console.log("📧 Sending OTP email...");
         await sendOtpEmail(email,otp);
